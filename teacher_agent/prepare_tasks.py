@@ -9,10 +9,11 @@ from random import Random
 import re
 import sys
 
+from .data_paths import PROJECT_ROOT, RAW_TRAJECTORIES, TASKS_DIR
 
-ROOT = Path(__file__).resolve().parents[1]
-SHOP_ENV = ROOT / "environments" / "ShopSimulator" / "shop_env"
-DEFAULT_LABELS = ROOT.parent / "shopping-grpo-longhorizon" / "data" / "sft_pure_v4" / "difficulty_labels.jsonl"
+
+SHOP_ENV = PROJECT_ROOT / "environments" / "ShopSimulator" / "shop_env"
+DEFAULT_LABELS = PROJECT_ROOT.parent / "shopping-grpo-longhorizon" / "data" / "sft_pure_v4" / "difficulty_labels.jsonl"
 PRICE_HINT = re.compile(
     r"(?:预算|价格|售价|价钱|价位|总价|费用|成本|花费|多少钱|"
     r"[零一二三四五六七八九十百千万两\d]+(?:\.\d+)?\s*(?:元|块|钱)|"
@@ -94,7 +95,7 @@ def _cover_categories(ids, candidates, count, per_category, rng):
 
 
 def _build_lists(candidates, labels, rng):
-    # Task 0 was the pre-pilot smoke test and is already in raw.jsonl.
+    # Task 0 was the pre-pilot smoke test and stays outside the sampling splits.
     available = set(candidates) - {0}
     dev = _cover_categories(available, candidates, 200, 1, rng)
     available.difference_update(dev)
@@ -220,10 +221,10 @@ def _build_supplement(candidates, labels, target_asins, history_path, rng):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
-    parser.add_argument("--output-dir", type=Path, default=ROOT)
+    parser.add_argument("--output-dir", type=Path, default=TASKS_DIR)
     parser.add_argument("--seed", type=int, default=20261122)
     parser.add_argument("--supplement", action="store_true", help="prepare the 400-task post-pilot list")
-    parser.add_argument("--previous-raw", type=Path, default=ROOT / "raw.jsonl", help="attempts to exclude from supplemented tasks")
+    parser.add_argument("--previous-raw", type=Path, default=RAW_TRAJECTORIES, help="attempts to exclude from supplemented tasks")
     args = parser.parse_args()
     names = ("teacher_supplement_tasks.jsonl",) if args.supplement else (
         "teacher_pilot_tasks.jsonl", "teacher_dev_tasks.jsonl",
@@ -233,15 +234,15 @@ def main():
         parser.error("an output file already exists, use a separate --output-dir to regenerate")
 
     labels = {row["task_id"]: row for row in _read_rows(args.labels)}
-    tasks = _read_rows(ROOT / "teacher_train_tasks.jsonl")
-    final_ids = {row["task_id"] for row in _read_rows(ROOT / "final_200_tasks.jsonl")}
+    tasks = _read_rows(TASKS_DIR / "teacher_train_tasks.jsonl")
+    final_ids = {row["task_id"] for row in _read_rows(TASKS_DIR / "final_200_tasks.jsonl")}
     pool_ids = {row["task_id"] for row in tasks}
     if len(pool_ids) != len(tasks) or pool_ids & final_ids:
         raise ValueError("The teacher pool has duplicate IDs or contains Final-200 tasks")
     rng = Random(args.seed)
     if args.supplement:
         excluded = final_ids | {0}
-        for path in (ROOT / "teacher_pilot_tasks.jsonl", ROOT / "teacher_dev_tasks.jsonl", args.previous_raw):
+        for path in (TASKS_DIR / "teacher_pilot_tasks.jsonl", TASKS_DIR / "teacher_dev_tasks.jsonl", args.previous_raw):
             excluded.update(row["task_id"] for row in _read_rows(path))
         remaining = [task for task in tasks if task["task_id"] not in excluded]
         target_asins = {}

@@ -1,0 +1,17 @@
+[project]
+name = "shopping-data"
+version = "0.1.0"
+description = "ShopSimulator and teacher trajectory collection"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    "beautifulsoup4==4.11.1",
+    "flask==2.1.2",
+    "gym==0.24.0",
+    "numpy==1.26.4",
+    "rich==12.4.4",
+    "tqdm==4.64.0",
+    "werkzeug==2.1.2",
+]
+
+[tool.uv]
+package = false

@@ -13,3 +13,5 @@ __pycache__/
 /raw.jsonl
 /raw.*.jsonl
 /teacher_trajectories*.jsonl
+/data/trajectories/
+/outputs/

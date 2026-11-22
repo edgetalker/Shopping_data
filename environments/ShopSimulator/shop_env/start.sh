@@ -2,10 +2,11 @@
 set -euo pipefail
 
 SHOP_ENV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SHOP_ENV_ROOT/../../.." && pwd)"
 INDEX_PATH="${SHOP_SEARCH_INDEX:-${SHOP_ENV_ROOT}/search_engine/products.sqlite3}"
 
-if [[ ! -f "${INDEX_PATH}" ]]; then
-  echo "ShopSimulator index is missing: ${INDEX_PATH}" >&2
+if [[ ! -f "${INDEX_PATH}" || ! -f "${SHOP_ENV_ROOT}/data/items_eval_train.json" ]]; then
+  echo "ShopSimulator product data or index is missing: ${INDEX_PATH}" >&2
   echo "Run from the repository root: bash scripts/setup.sh" >&2
   exit 1
 fi
@@ -18,4 +19,4 @@ export SHOPSIM_ENV_SLOTS="${SHOPSIM_ENV_SLOTS:-8}"
 export SHOPSIM_PORT="${SHOPSIM_PORT:-5700}"
 
 cd "${SHOP_ENV_ROOT}/shop_env"
-exec python pack_api.py
+exec uv run --project "$PROJECT_ROOT" --locked python -B pack_api.py

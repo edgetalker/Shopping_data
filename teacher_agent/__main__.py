@@ -11,6 +11,7 @@ import sys
 from threading import Event, current_thread, main_thread
 
 from .clients import DeepSeekClient, ShopClient
+from .data_paths import RAW_TRAJECTORIES
 from .records import compact_trajectory
 from .rollout import collect_for_task
 
@@ -146,7 +147,7 @@ def main(argv=None):
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--task-id", type=_task_id, help="one original environment task ID")
     source.add_argument("--tasks", type=Path, help="JSONL task list containing task_id")
-    parser.add_argument("--output", type=Path, default=Path("raw.jsonl"), help="raw trajectory JSONL")
+    parser.add_argument("--output", type=Path, default=RAW_TRAJECTORIES, help="raw trajectory JSONL")
     parser.add_argument("--limit", type=_positive, help="maximum tasks to run this invocation")
     parser.add_argument(
         "--workers", type=_positive, choices=range(1, 9), metavar="N", default=1,
