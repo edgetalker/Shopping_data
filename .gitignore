@@ -1,0 +1,15 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+
+.env
+.env.*
+!.env.example
+.envrc
+
+/raw.jsonl
+/raw.*.jsonl
+/teacher_trajectories*.jsonl
